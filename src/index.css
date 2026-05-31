@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0F1729;
+  --color-primary-light: #1a1f3a;
+  --color-secondary: #0066cc;
+  --color-secondary-light: #0099ff;
+  --color-accent: #ff6b35;
+  --color-bg-light: #ffffff;
+  --color-bg-alt: #f8f9fa;
+  --color-bg-alt2: #f0f2f5;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #666666;
+  
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Poppins', 'Playfair Display', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg-light);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-primary);
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-alt);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cccccc;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-secondary);
+  }
+}
+
+@layer utilities {
+  .section-padding {
+    @apply py-20 px-6 md:px-12;
+  }
+  
+  .container-default {
+    @apply container mx-auto max-w-7xl;
+  }
+  
+  .card-hover {
+    @apply transition-shadow duration-300 hover:shadow-lg;
+  }
+}
