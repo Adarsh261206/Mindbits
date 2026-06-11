@@ -1,7 +1,16 @@
 import { useState } from 'react';
-import { Mail, MapPin } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import Button from '../components/Button';
 import emailjs from '@emailjs/browser';
+
+const emailJsConfig = {
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+};
+
+const isConfiguredValue = (value) => value && !value.startsWith('YOUR_');
+const isEmailJsConfigured = Object.values(emailJsConfig).every(isConfiguredValue);
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -9,38 +18,43 @@ export default function Contact() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+
+    if (!isEmailJsConfigured) {
+      setError('Contact form email is not configured yet. Please email us directly at info@mindbitstech.com.');
+      return;
+    }
+
     setLoading(true);
 
-    // =============================================================
-    // TO MAKE THIS WORK:
-    // 1. Create a free account at https://www.emailjs.com/
-    // 2. Add your Email Service (e.g., Gmail) to get a SERVICE_ID
-    // 3. Create an Email Template to get a TEMPLATE_ID
-    // 4. Get your PUBLIC_KEY from the "Account" section
-    // =============================================================
+    try {
+      const result = await emailjs.send(
+        emailJsConfig.serviceId,
+        emailJsConfig.templateId,
+        formData,
+        { publicKey: emailJsConfig.publicKey },
+      );
 
-    const SERVICE_ID = "YOUR_SERVICE_ID"; // Replace with your Service ID
-    const TEMPLATE_ID = "YOUR_TEMPLATE_ID"; // Replace with your Template ID
-    const PUBLIC_KEY = "YOUR_PUBLIC_KEY";   // Replace with your Public Key
-
-    emailjs.send(SERVICE_ID, TEMPLATE_ID, formData, PUBLIC_KEY)
-      .then((result) => {
-        console.log('Email successfully sent!', result.text);
-        setSubmitted(true);
-        setLoading(false);
-        setFormData({ name: '', company: '', email: '', phone: '', service: '', message: '' });
-        setTimeout(() => setSubmitted(false), 5000);
-      }, (error) => {
-        console.log('Failed to send email...', error.text);
-        setLoading(false);
-        alert("Failed to send message. Please check your EmailJS configuration.");
-      });
+      console.log('Email successfully sent!', result.text);
+      setSubmitted(true);
+      setFormData({ name: '', company: '', email: '', phone: '', service: '', message: '' });
+      setTimeout(() => setSubmitted(false), 5000);
+    } catch (sendError) {
+      console.error('Failed to send email...', sendError);
+      setError('Failed to send message. Please email us directly at info@mindbitstech.com.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setError('');
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
   return (
     <div className="w-full">
@@ -64,6 +78,12 @@ export default function Contact() {
               {submitted && (
                 <div className="mb-8 p-4 bg-green-50 border border-green-200 rounded text-green-700 font-medium">
                   Thank you! Your message has been sent successfully. Our team will contact you shortly.
+                </div>
+              )}
+
+              {error && (
+                <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded text-red-700 font-medium">
+                  {error}
                 </div>
               )}
 
